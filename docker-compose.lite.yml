@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   app-lite:
     image: adaptive-cron:latest
     container_name: adaptive-cron-lite
-    command: adaptive-cron --profile lite
+    command: ["--profile", "lite", "--config", "/etc/adaptive-cron/config.yaml"]
     ports:
       - "8080:8080"
     volumes:

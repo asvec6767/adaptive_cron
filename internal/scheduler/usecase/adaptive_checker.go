@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"adaptive-cron/internal/common/models"
+	"adaptive-cron/internal/common/utils"
 	"adaptive-cron/internal/scheduler/domain"
 	"context"
 	"time"
@@ -56,9 +57,5 @@ func (c *AdaptiveChecker) CalculateBackoff(attempt int) time.Duration {
 	baseDelay := 30 * time.Second
 	maxDelay := 1 * time.Hour
 
-	delay := baseDelay * time.Duration(1<<uint(attempt))
-	if delay > maxDelay {
-		delay = maxDelay
-	}
-	return delay
+	return utils.CalculateBackoff(attempt, baseDelay, maxDelay)
 }

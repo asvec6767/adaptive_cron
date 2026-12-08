@@ -63,9 +63,31 @@ func main() {
 		},
 	})
 
-	// Initialize features from config
-	features.InitFromConfig(cfg.Features)
+	// Create application
+	application, err := app.NewApp(cfg, func(_ *app.App) error {
+		applyFeatureFlags(enableFeats, disableFeats)
+		return nil
+	})
+	if err != nil {
+		logger.Fatalf("Failed to create app: %v", err)
+	}
 
+	logger.Infof("Starting Adaptive Cron with profile: %s", profile)
+	logger.Infof("Enabled features: %v", features.GetEnabled())
+
+	// Setup graceful shutdown
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
+
+	// Run application
+	if err := application.Run(ctx); err != nil {
+		logger.Fatalf("Failed to run app: %v", err)
+	}
+
+	logger.Info("Application stopped")
+}
+
+func applyFeatureFlags(enableFeats, disableFeats string) {
 	// Apply additional feature flags
 	if enableFeats != "" {
 		for _, f := range strings.Split(enableFeats, ",") {
@@ -81,35 +103,6 @@ func main() {
 			}
 		}
 	}
-
-	logger.Infof("Starting Adaptive Cron with profile: %s", profile)
-	logger.Infof("Enabled features: %v", features.GetEnabled())
-
-	// Create application
-	application, err := app.NewApp(cfg)
-	if err != nil {
-		logger.Fatalf("Failed to create app: %v", err)
-	}
-
-	// Setup graceful shutdown
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
-
-	go func() {
-		<-sigChan
-		logger.Info("Received shutdown signal")
-		cancel()
-	}()
-
-	// Run application
-	if err := application.Run(ctx); err != nil {
-		logger.Fatalf("Failed to run app: %v", err)
-	}
-
-	logger.Info("Application stopped")
 }
 
 func showAvailableProfiles() {

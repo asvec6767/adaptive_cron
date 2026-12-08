@@ -30,9 +30,17 @@ func GetNextRunTime(now time.Time, schedule string) (time.Time, error) {
 }
 
 func CalculateBackoff(attempt int, baseDelay time.Duration, maxDelay time.Duration) time.Duration {
-	delay := baseDelay * time.Duration(1<<uint(attempt))
-	if delay > maxDelay {
-		delay = maxDelay
+	if baseDelay <= 0 || maxDelay <= 0 {
+		return 0
 	}
-	return delay
+	if baseDelay >= maxDelay {
+		return maxDelay
+	}
+	for ; attempt > 0; attempt-- {
+		if baseDelay > maxDelay/2 {
+			return maxDelay
+		}
+		baseDelay *= 2
+	}
+	return baseDelay
 }

@@ -1,5 +1,5 @@
 # Этап 1: Сборка
-FROM golang:1.21-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
 # Устанавливаем необходимые инструменты для сборки
 RUN apk add --no-cache git make
@@ -9,7 +9,7 @@ WORKDIR /app
 
 # Копируем go.mod и go.sum для кеширования зависимостей
 COPY go.mod go.sum ./
-RUN go mod download && go mod tidy
+RUN go mod download
 
 # Копируем исходный код
 COPY . .

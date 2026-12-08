@@ -38,18 +38,18 @@ run-custom: build ## Run with custom config
 
 # Docker compose targets
 docker-lite: build-docker ## Run lite profile with Docker
-	docker-compose -f docker-compose.yml -f docker-compose.lite.yml up
+	docker compose -f docker-compose.lite.yml up
 
 docker-standard: build-docker ## Run standard profile with Docker
-	docker-compose -f docker-compose.yml -f docker-compose.standard.yml up
+	docker compose -f docker-compose.standard.yml up
 
 docker-enterprise: build-docker ## Run enterprise profile with Docker
-	docker-compose -f docker-compose.yml -f docker-compose.enterprise.yml up
+	docker compose -f docker-compose.enterprise.yml up
 
 docker-down: ## Stop all Docker containers
-	docker-compose -f docker-compose.yml -f docker-compose.lite.yml down
-	docker-compose -f docker-compose.yml -f docker-compose.standard.yml down
-	docker-compose -f docker-compose.yml -f docker-compose.enterprise.yml down
+	docker compose -f docker-compose.lite.yml down
+	docker compose -f docker-compose.standard.yml down
+	docker compose -f docker-compose.enterprise.yml down
 
 # Testing
 test: ## Run all tests
@@ -74,9 +74,9 @@ lint: ## Run linter
 clean: ## Clean build artifacts
 	rm -rf $(BIN_DIR)/
 	rm -f coverage.out
-	docker-compose -f docker-compose.yml -f docker-compose.lite.yml down -v
-	docker-compose -f docker-compose.yml -f docker-compose.standard.yml down -v
-	docker-compose -f docker-compose.yml -f docker-compose.enterprise.yml down -v
+	docker compose -f docker-compose.lite.yml down -v
+	docker compose -f docker-compose.standard.yml down -v
+	docker compose -f docker-compose.enterprise.yml down -v
 	docker rmi $(APP_NAME):$(VERSION) $(APP_NAME):latest 2>/dev/null || true
 
 # CLI installation
@@ -103,13 +103,6 @@ dev: deps build ## Setup development environment
 	@echo "Run 'make run-lite' to start with lite profile"
 	@echo "Run 'make run-standard' to start with standard profile"
 	@echo "Run 'make run-enterprise' to start with enterprise profile"
-
-# Migration
-migrate: ## Run database migrations
-	go run ./migrations/main.go up
-
-migrate-down: ## Rollback migrations
-	go run ./migrations/main.go down
 
 # Version
 version: ## Show version

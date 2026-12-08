@@ -25,7 +25,8 @@ var globalRegistry = &Registry{
 func Register(flag *FeatureFlag) {
 	globalRegistry.mu.Lock()
 	defer globalRegistry.mu.Unlock()
-	globalRegistry.flags[flag.Name] = flag
+	copy := *flag
+	globalRegistry.flags[flag.Name] = &copy
 }
 
 func RegisterAllFromList(names []string) {
@@ -88,7 +89,8 @@ func GetAll() map[string]*FeatureFlag {
 	defer globalRegistry.mu.RUnlock()
 	result := make(map[string]*FeatureFlag)
 	for k, v := range globalRegistry.flags {
-		result[k] = v
+		flag := *v
+		result[k] = &flag
 	}
 	return result
 }
@@ -106,16 +108,27 @@ func GetEnabled() []string {
 }
 
 func InitFromConfig(features []string) {
+	flags := make(map[string]*FeatureFlag)
+	for _, name := range AllFlags {
+		flags[name] = &FeatureFlag{
+			Name:        name,
+			Description: FlagDescriptions[name],
+			Category:    getCategory(name),
+		}
+	}
 	for _, name := range features {
 		desc := FlagDescriptions[name]
 		if desc == "" {
 			desc = name
 		}
-		Register(&FeatureFlag{
+		flags[name] = &FeatureFlag{
 			Name:        name,
 			Description: desc,
 			Enabled:     true,
 			Category:    getCategory(name),
-		})
+		}
 	}
+	globalRegistry.mu.Lock()
+	defer globalRegistry.mu.Unlock()
+	globalRegistry.flags = flags
 }
